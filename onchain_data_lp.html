@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Onchain data事業（仮）— Early Access | xFinance</title>
+<meta name="description" content="オンチェーンの行動データと、あなた自身の関心情報を組み合わせて企業に提供。その対価として、JPYCが直接ウォレットに届きます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a0f;--surface:#13131a;--border:#1e1e2e;
+  --accent:#7c6dfa;--accent2:#3ecf8e;--text:#e8e8f0;
+  --muted:#5a5a72;--card:#16161f;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+.noise{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity:0.5;}
+.grid-bg{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:60px 60px;opacity:0.3;}
+.orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;}
+.orb1{width:500px;height:500px;background:rgba(124,109,250,0.12);top:-100px;right:-100px;}
+.orb2{width:400px;height:400px;background:rgba(62,207,142,0.08);bottom:100px;left:-100px;}
+
+.wrap{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:0 24px;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;
+  border-bottom:1px solid var(--border);
+  background:rgba(10,10,15,0.85);backdrop-filter:blur(12px);}
+.nav-inner{max-width:900px;margin:0 auto;padding:0 24px;
+  height:56px;display:flex;align-items:center;justify-content:space-between;}
+.logo{font-family:'DM Mono',monospace;font-size:13px;color:var(--accent);letter-spacing:0.05em;}
+.nav-badge{font-family:'DM Mono',monospace;font-size:11px;
+  background:rgba(124,109,250,0.12);color:var(--accent);
+  border:1px solid rgba(124,109,250,0.25);padding:4px 10px;border-radius:100px;}
+
+/* HERO */
+.hero{padding:140px 0 80px;}
+.eyebrow{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent2);
+  letter-spacing:0.12em;text-transform:uppercase;
+  margin-bottom:24px;display:flex;align-items:center;gap:8px;}
+.eyebrow::before{content:'';width:24px;height:1px;background:var(--accent2);}
+h1{font-family:'DM Serif Display',serif;font-size:clamp(36px,6vw,64px);
+  line-height:1.08;letter-spacing:-0.02em;margin-bottom:24px;color:var(--text);}
+h1 em{font-style:italic;color:var(--accent);}
+.hero-sub{font-size:16px;line-height:1.7;color:var(--muted);
+  max-width:560px;margin-bottom:48px;}
+
+/* TABS */
+.tabs{display:flex;gap:8px;margin-bottom:32px;flex-wrap:wrap;}
+.tab{padding:8px 20px;border-radius:100px;font-size:13px;font-weight:600;
+  border:1px solid var(--border);background:transparent;
+  color:var(--muted);cursor:pointer;transition:all 0.2s;font-family:'Syne',sans-serif;}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.tab:hover:not(.active){border-color:var(--accent);color:var(--text);}
+
+/* FORM CARDS */
+.form-card{background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:32px;display:none;}
+.form-card.active{display:block;}
+.form-title{font-size:18px;font-weight:700;margin-bottom:6px;}
+.form-desc{font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.6;}
+
+.btn{display:block;width:100%;padding:14px;border-radius:10px;
+  background:var(--accent);color:#fff;border:none;
+  font-family:'Syne',sans-serif;font-size:14px;font-weight:700;
+  cursor:pointer;transition:all 0.2s;letter-spacing:0.02em;
+  text-align:center;text-decoration:none;}
+.btn:hover{background:#6b5ce7;transform:translateY(-1px);}
+.btn:active{transform:translateY(0);}
+.btn-biz{background:var(--accent2);}
+.btn-biz:hover{background:#2db87a;}
+.form-note{font-family:'DM Mono',monospace;font-size:11px;
+  color:var(--muted);text-align:center;margin-top:14px;line-height:1.6;}
+
+/* HOW IT WORKS */
+.section{padding:64px 0;}
+.section-label{font-family:'DM Mono',monospace;font-size:11px;
+  color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:40px;}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;}
+.step-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);margin-bottom:16px;}
+.step h3{font-size:15px;font-weight:700;margin-bottom:8px;}
+.step p{font-size:13px;color:var(--muted);line-height:1.6;}
+
+/* DATA GRID */
+.data-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:32px;}
+.data-item{background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:16px 20px;display:flex;align-items:flex-start;gap:12px;}
+.data-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.dot-a{background:var(--accent);}
+.dot-b{background:var(--accent2);}
+.data-item-text h4{font-size:13px;font-weight:700;margin-bottom:3px;}
+.data-item-text p{font-size:12px;color:var(--muted);line-height:1.5;}
+
+.divider{border:none;border-top:1px solid var(--border);margin:0;}
+
+/* COUNTER */
+.counter-row{display:flex;gap:32px;padding:40px 0;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin:48px 0;}
+.counter-item{text-align:left;}
+.counter-val{font-family:'DM Serif Display',serif;font-size:36px;
+  color:var(--accent);margin-bottom:4px;}
+.counter-label{font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;}
+
+/* FOOTER */
+footer{padding:32px 0;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.footer-note{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);}
+
+/* ANIM */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.hero{animation:fadeUp 0.6s ease both;}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  .steps{grid-template-columns:1fr;}
+  .data-grid{grid-template-columns:1fr;}
+  .counter-row{flex-direction:column;gap:24px;}
+  footer{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<div class="grid-bg"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<nav>
+  <div class="nav-inner">
+    <span class="logo">xfinance / onchain-data</span>
+    <span class="nav-badge">Early Access</span>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Onchain data事業（仮）</div>
+    <h1>あなたのウォレットは、<br><em>資産になる。</em></h1>
+    <p class="hero-sub">オンチェーンの行動データと、あなた自身の関心情報を組み合わせて企業に提供。その対価として、JPYCが直接ウォレットに届きます。</p>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('user')">ユーザーとして参加する</button>
+      <button class="tab" onclick="switchTab('biz')">企業パートナーとして参加する</button>
+    </div>
+
+    <div class="form-card active" id="form-user">
+      <h2 class="form-title">早期アクセスに登録する</h2>
+      <p class="form-desc">ウォレットを接続して嗜好情報を申告するだけで、JPYCが獲得できます。正式リリース前に登録して優先招待を受け取ってください。</p>
+      <a class="btn"
+        href="https://docs.google.com/forms/d/e/1FAIpQLSd8Fu3_OhWa0ifhycy6k_AwETnxgOEC37qpEiBTbOUMrJA6yw/viewform?usp=publish-editor"
+        target="_blank" rel="noopener noreferrer">
+        早期アクセスに登録する →
+      </a>
+      <p class="form-note">登録することで情報提供に同意したことにはなりません。<br>詳細はリリース時に改めてご説明します。</p>
+    </div>
+
+    <div class="form-card" id="form-biz">
+      <h2 class="form-title">企業パートナー問い合わせ</h2>
+      <p class="form-desc">「オンチェーン資産行動 × 自己申告嗜好」セグメントへのアクセスにご興味のある企業様へ。まずはお気軽にご連絡ください。</p>
+      <a class="btn btn-biz"
+        href="https://docs.google.com/forms/d/e/1FAIpQLSfOYRri9nbo2B16PFM5XIYPdU1eRIVf4Z1DODR9R6365SoW1w/viewform?usp=publish-editor"
+        target="_blank" rel="noopener noreferrer">
+        パートナーとしてお問い合わせする →
+      </a>
+      <p class="form-note">通常3営業日以内にご連絡いたします。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section-label">How it works — ユーザー</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01 —</div>
+        <h3>ウォレットを接続</h3>
+        <p>複数チェーンのウォレットをアプリに接続。残高・取引履歴が自動で取得されます。</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02 —</div>
+        <h3>嗜好を申告する</h3>
+        <p>企業ごとのミッション（関心カテゴリの申告）をクリア。同意した企業にのみデータが届きます。</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03 —</div>
+        <h3>JPYCが届く</h3>
+        <p>スマートコントラクトが自動執行。達成した瞬間にJPYCがウォレットに入金されます。</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section class="section">
+    <p class="section-label">提供されるデータの種類</p>
+    <div class="data-grid">
+      <div class="data-item">
+        <div class="data-dot dot-a"></div>
+        <div class="data-item-text">
+          <h4>資産行動データ（オンチェーン）</h4>
+          <p>ウォレット残高レンジ・月次取引額・DeFi利用状況・保有トークン種別</p>
+        </div>
+      </div>
+      <div class="data-item">
+        <div class="data-dot dot-b"></div>
+        <div class="data-item-text">
+          <h4>自己申告嗜好データ</h4>
+          <p>関心カテゴリ・購買意向・ライフイベント・サービス検討状況</p>
+        </div>
+      </div>
+      <div class="data-item">
+        <div class="data-dot dot-a"></div>
+        <div class="data-item-text">
+          <h4>同意記録</h4>
+          <p>企業ごとの同意をオンチェーンで記録。いつでも取消可能。</p>
+        </div>
+      </div>
+      <div class="data-item">
+        <div class="data-dot dot-b"></div>
+        <div class="data-item-text">
+          <h4>既存DBにない属性</h4>
+          <p>銀行が持てない「暗号資産保有者の消費嗜好」を初めて実現。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <div class="counter-row">
+    <div class="counter-item">
+      <div class="counter-val">—</div>
+      <div class="counter-label">早期登録ユーザー</div>
+    </div>
+    <div class="counter-item">
+      <div class="counter-val">—</div>
+      <div class="counter-label">企業パートナー問い合わせ</div>
+    </div>
+    <div class="counter-item">
+      <div class="counter-val">JPYC</div>
+      <div class="counter-label">報酬の通貨</div>
+    </div>
+  </div>
+
+  <footer>
+    <span class="footer-note">© 2026 xFinance — Onchain data事業（仮）</span>
+    <span class="footer-note">Powered by Stablex.jp</span>
+  </footer>
+
+</div>
+
+<script>
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach((el,i)=>{
+    el.classList.toggle('active',(t==='user'&&i===0)||(t==='biz'&&i===1));
+  });
+  document.getElementById('form-user').classList.toggle('active',t==='user');
+  document.getElementById('form-biz').classList.toggle('active',t==='biz');
+}
+</script>
+</body>
+</html>
